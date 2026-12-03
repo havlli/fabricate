@@ -12,11 +12,15 @@ import java.util.random.RandomGenerator;
 import dev.havlli.fabricate.internal.BeanEngine;
 import dev.havlli.fabricate.internal.DefaultAddressGen;
 import dev.havlli.fabricate.internal.DefaultBoolGen;
+import dev.havlli.fabricate.internal.DefaultCommerceGen;
 import dev.havlli.fabricate.internal.DefaultDateGen;
 import dev.havlli.fabricate.internal.DefaultDateOfBirthGen;
+import dev.havlli.fabricate.internal.DefaultDevOpsGen;
 import dev.havlli.fabricate.internal.DefaultFileGen;
-import dev.havlli.fabricate.internal.DefaultGen;
+import dev.havlli.fabricate.internal.DefaultFinanceGen;
+import dev.havlli.fabricate.internal.DefaultGeoGen;
 import dev.havlli.fabricate.internal.DefaultIdentityGen;
+import dev.havlli.fabricate.internal.DefaultInternetGen;
 import dev.havlli.fabricate.internal.DefaultJobGen;
 import dev.havlli.fabricate.internal.DefaultNameGen;
 import dev.havlli.fabricate.internal.DefaultNumberGen;
@@ -25,6 +29,7 @@ import dev.havlli.fabricate.internal.DefaultPersonGen;
 import dev.havlli.fabricate.internal.DefaultPhoneGen;
 import dev.havlli.fabricate.internal.DefaultRecordGen;
 import dev.havlli.fabricate.internal.DefaultTextGen;
+import dev.havlli.fabricate.internal.SimpleGen;
 import dev.havlli.fabricate.internal.locale.LocaleRegistry;
 import dev.havlli.fabricate.internal.provider.Addresses;
 import dev.havlli.fabricate.internal.provider.Booleans;
@@ -84,8 +89,7 @@ public final class Fabricate {
     private final Names names;
     private final Emails emails;
     private final Phones phones;
-    // Shared with the package-private delegates in Fake and Templates.
-    final Addresses addresses;
+    private final Addresses addresses;
     private final DatesOfBirth datesOfBirth;
     private final JobTitles jobTitles;
     private final Identities identities;
@@ -100,6 +104,11 @@ public final class Fabricate {
     private final DevOps devops;
     private final Dates dates;
     private final Geo geo;
+    private final InternetGen internetGen;
+    private final GeoGen geoGen;
+    private final FinanceGen financeGen;
+    private final CommerceGen commerceGen;
+    private final DevOpsGen devopsGen;
     private final NameGen nameGen;
     private final PhoneGen phoneGen;
     private final DateOfBirthGen dateOfBirthGen;
@@ -135,6 +144,11 @@ public final class Fabricate {
         this.devops = new DevOps(rng);
         this.dates = new Dates(rng);
         this.geo = new Geo(rng);
+        this.internetGen = new DefaultInternetGen(internet);
+        this.geoGen = new DefaultGeoGen(geo);
+        this.financeGen = new DefaultFinanceGen(finance);
+        this.commerceGen = new DefaultCommerceGen(commerce);
+        this.devopsGen = new DefaultDevOpsGen(devops);
         this.nameGen = new DefaultNameGen(names);
         this.phoneGen = new DefaultPhoneGen(phones);
         this.dateOfBirthGen = new DefaultDateOfBirthGen(datesOfBirth);
@@ -182,7 +196,7 @@ public final class Fabricate {
 
     /** Returns the date generator sharing this instance's provider. */
     public DateGen date() { return dateGen; }
-    public GeoGen geo() { return geo; }
+    public GeoGen geo() { return geoGen; }
 
     /** Returns the job generator sharing this instance's provider. */
     public JobGen job() { return jobGen; }
@@ -201,13 +215,13 @@ public final class Fabricate {
 
     /** Returns the text generator sharing this instance's provider. */
     public TextGen text() { return textGen; }
-    public InternetGen internet() { return internet; }
+    public InternetGen internet() { return internetGen; }
 
     /** Returns the file generator sharing this instance's provider. */
     public FileGen file() { return fileGen; }
-    public FinanceGen finance() { return finance; }
-    public CommerceGen commerce() { return commerce; }
-    public DevOpsGen devops() { return devops; }
+    public FinanceGen finance() { return financeGen; }
+    public CommerceGen commerce() { return commerceGen; }
+    public DevOpsGen devops() { return devopsGen; }
 
     /**
      * Returns a new fluent person generator bound to this instance's RNG.
@@ -274,7 +288,7 @@ public final class Fabricate {
      * @throws NullPointerException if {@code source} is null
      */
     public <T extends @Nullable Object> Gen<T> gen(Supplier<? extends T> source) {
-        return new DefaultGen<>(Objects.requireNonNull(source, "source"), random());
+        return new SimpleGen<>(Objects.requireNonNull(source, "source"), random());
     }
 
     /**
@@ -323,6 +337,7 @@ public final class Fabricate {
     /** Picks one of the literal values uniformly. */
     @SafeVarargs
     public final <T> T choice(T... values) {
+        Objects.requireNonNull(values, "values");
         if (values.length == 0) {
             throw new IllegalArgumentException("choice requires at least one value");
         }
@@ -330,12 +345,14 @@ public final class Fabricate {
     }
 
     /** Picks one of the values uniformly. */
-    public <T> T choice(List<T> values) {
+    public <T> T choice(List<? extends T> values) {
+        Objects.requireNonNull(values, "values");
         return rng.pick(values);
     }
 
     /** A new list containing {@code count} elements drawn without replacement from {@code values}. */
-    public <T> List<T> sample(List<T> values, int count) {
+    public <T> List<T> sample(List<? extends T> values, int count) {
+        Objects.requireNonNull(values, "values");
         if (count < 0) throw new IllegalArgumentException("count must be >= 0");
         if (count > values.size()) {
             throw new IllegalArgumentException("count " + count + " exceeds pool size " + values.size());
@@ -346,7 +363,8 @@ public final class Fabricate {
     }
 
     /** A new list with the given values in randomised order. */
-    public <T> List<T> shuffle(List<T> values) {
+    public <T> List<T> shuffle(List<? extends T> values) {
+        Objects.requireNonNull(values, "values");
         java.util.ArrayList<T> copy = new java.util.ArrayList<>(values);
         fisherYates(copy);
         return List.copyOf(copy);
@@ -362,7 +380,8 @@ public final class Fabricate {
     }
 
     /** Calls {@code supplier} {@code count} times and returns the results in order. */
-    public <T> List<T> repeat(int count, Supplier<T> supplier) {
+    public <T> List<T> repeat(int count, Supplier<? extends T> supplier) {
+        Objects.requireNonNull(supplier, "supplier");
         if (count < 0) throw new IllegalArgumentException("count must be >= 0");
         java.util.ArrayList<T> out = new java.util.ArrayList<>(count);
         for (int i = 0; i < count; i++) {
@@ -375,7 +394,8 @@ public final class Fabricate {
      * Returns the supplier's value with probability {@code presentProbability},
      * otherwise {@link Optional#empty()}. Useful for testing nullable fields.
      */
-    public <T> Optional<T> optional(double presentProbability, Supplier<T> supplier) {
+    public <T> Optional<T> optional(double presentProbability, Supplier<? extends T> supplier) {
+        Objects.requireNonNull(supplier, "supplier");
         return booleans.withProbability(presentProbability)
                 ? Optional.of(supplier.get())
                 : Optional.empty();

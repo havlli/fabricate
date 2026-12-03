@@ -6,7 +6,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * A fluent source of records or POJOs, populated by type and name heuristics.
  *
- * <p>This is a <strong>provider type</strong>: users obtain instances only from
+ * <p>This is a sealed <strong>provider type</strong>: users obtain instances only from
  * {@link Fabricate} (or by composing those instances) and must not implement
  * this interface. Methods may be added in future versions.
  *
@@ -24,7 +24,8 @@ import org.jspecify.annotations.Nullable;
  *
  * @param <T> the generated record or POJO type
  */
-public interface RecordGen<T> extends Gen<T> {
+public sealed interface RecordGen<T> extends Gen<T>
+        permits dev.havlli.fabricate.internal.DefaultRecordGen {
 
     /**
      * Returns a new generator with a fixed value for the named component or property.

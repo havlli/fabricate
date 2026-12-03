@@ -8,7 +8,7 @@ import dev.havlli.fabricate.model.Person;
 /**
  * A fluent source of {@link Person} records, bound to a {@link Fabricate}'s RNG.
  *
- * <p>This is a <strong>provider type</strong>: users obtain instances only from
+ * <p>This is a sealed <strong>provider type</strong>: users obtain instances only from
  * {@link Fabricate} (or by composing those instances) and must not implement
  * this interface. Methods may be added in future versions.
  *
@@ -23,7 +23,8 @@ import dev.havlli.fabricate.model.Person;
  * <p>Unless overridden, email is derived from the generated first and last name,
  * and username from those names and the generated uid.
  */
-public interface PersonGen extends Gen<Person> {
+public sealed interface PersonGen extends Gen<Person>
+        permits dev.havlli.fabricate.internal.DefaultPersonGen {
 
     /**
      * Returns a new generator that uses a fixed first name.

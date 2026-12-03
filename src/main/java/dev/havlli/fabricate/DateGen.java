@@ -10,12 +10,13 @@ import java.time.Month;
 /**
  * A source of date values, sharing its owning {@link Fabricate} provider.
  *
- * <p>This is a <strong>provider type</strong>: users obtain instances only from
+ * <p>This is a sealed <strong>provider type</strong>: users obtain instances only from
  * {@link Fabricate} and must not implement this interface. Methods may be added
  * in future versions. Creating a generator consumes no random values.
  * Instances share their provider state and are not thread-safe.
  */
-public interface DateGen {
+public sealed interface DateGen
+        permits dev.havlli.fabricate.internal.DefaultDateGen {
 
     /** A date in {@code [startInclusive, endInclusive]}. */
     LocalDate between(LocalDate startInclusive, LocalDate endInclusive);

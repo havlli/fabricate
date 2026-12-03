@@ -15,7 +15,7 @@ import dev.havlli.fabricate.internal.random.Rng;
  * String cur  = fab.finance().currencyCode();          // EUR
  * }
  */
-public final class Finance implements dev.havlli.fabricate.FinanceGen {
+public final class Finance {
 
     /** Issuer prefixes and total length for common card brands. */
     private record CardSpec(String brand, List<String> prefixes, int length) {}

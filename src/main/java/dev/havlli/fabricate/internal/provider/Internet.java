@@ -3,7 +3,6 @@ package dev.havlli.fabricate.internal.provider;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-import dev.havlli.fabricate.internal.locale.EnglishLocale;
 import dev.havlli.fabricate.internal.random.Rng;
 import dev.havlli.fabricate.spi.LocaleData;
 
@@ -18,7 +17,7 @@ import dev.havlli.fabricate.spi.LocaleData;
  * String mac   = fab.internet().macAddress();   // 02:42:ac:11:00:02
  * }
  */
-public final class Internet implements dev.havlli.fabricate.InternetGen {
+public final class Internet {
 
     private static final List<String> SCHEMES = List.of("https", "http");
 
@@ -54,11 +53,6 @@ public final class Internet implements dev.havlli.fabricate.InternetGen {
     private final Rng rng;
     private final Numbers numbers;
     private final Texts texts;
-
-    /** Creates an internet provider with English email data and the supplied RNG. */
-    public Internet(Rng rng) {
-        this(EnglishLocale.INSTANCE, rng);
-    }
 
     /**
      * Creates an internet provider that draws locale-aware emails from {@code locale}

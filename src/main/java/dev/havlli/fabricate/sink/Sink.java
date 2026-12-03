@@ -7,7 +7,7 @@ import java.util.stream.Stream;
 /**
  * Writes records as a corpus in a chosen format.
  *
- * <p>This is a <strong>provider type</strong>: users obtain instances from
+ * <p>This is a sealed <strong>provider type</strong>: users obtain instances from
  * {@link Sinks} and must not implement this interface. Methods may be added in
  * future versions.
  *
@@ -21,7 +21,8 @@ import java.util.stream.Stream;
  *
  * @param <T> the record type
  */
-public interface Sink<T extends Record> {
+public sealed interface Sink<T extends Record>
+        permits SqlSink, dev.havlli.fabricate.internal.sink.DefaultSink {
 
     /** Writes rows to a UTF-8 file, creating it or truncating an existing file. */
     void write(Iterable<? extends T> rows, Path target);

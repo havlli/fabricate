@@ -132,6 +132,7 @@ List<Person> bulk = fab.person().list(1_000);
 Person ceo = fab.person().jobTitle("CEO").get();
 List<Person> berliners = fab.person().address(fab.address().city("Berlin")).list(5);
 List<Address> de = fab.address().country("Germany").list(10);
+String city = fab.address().city(); // draws only a city
 
 // distinct values from a finite pool
 Unique<String> distinctEmails = Unique.of(fab.internet()::email);
@@ -223,10 +224,13 @@ properties skip random generation, changing the RNG sequence of later properties
 | `devops()` | `semver()`, `gitSha()`, `httpStatus()`, `branchName()`, `dockerImage()`, `cloudRegion()` |
 | `date()` | `between(from, to)`, `recent(days)`, `future(days)`, `past(years)`, `instantBetween(from, to)` |
 
-Obtain generator interfaces from `Fabricate`; applications must not implement
-them. `name().list(count)` draws full names, and `identity().list(count)` draws
+Generator and sink provider interfaces are sealed. Obtain generators from
+`Fabricate` and sinks from `Sinks`; the locale consumer SPI remains open. `name().list(count)` draws full names, and `identity().list(count)` draws
 UUIDs. For email lists and streams use `fab.gen(fab.internet()::email)`.
-Read address components from a generated `Address` record.
+Draw a single address component with `fab.address().city()` (also `street()`,
+`state()`, `postalCode()`, and `country()`). These preserve the old
+`addresses().city()` component sequence and honor overrides; one-argument
+methods such as `city("Berlin")` return a new generator configuration.
 
 ## JUnit 5 extension
 
@@ -341,7 +345,10 @@ Fabricate fab = Fabricate.builder().seed(42L).build();
 RandomGenerator random = fab.random();
 WeightedPicker<String> status = WeightedPicker.of(random, Map.of("OPEN", 3, "PAID", 7));
 String value = status.pick();
+java.util.List<String> values = fab.<String>weighted().add("a", 3).add("b", 1).gen().list(10);
 ```
+
+Use `picker.gen()` or `builder.gen()` for composable weighted draws, one `pick()` per value.
 
 Calls through `random()` or a picker advance the same sequence as the fluent
 API. Use a separate `Fabricate` per independent generation task.

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.random.RandomGenerator;
+import dev.havlli.fabricate.internal.SimpleGen;
 
 /**
  * Picks values from a finite set with caller-supplied weights.
@@ -40,6 +41,16 @@ import java.util.random.RandomGenerator;
  *         Map.of("US", 0.7, "DE", 0.2, "JP", 0.1));
  * }
  *
+ * Use {@link #gen()} or {@link Builder#gen()} to compose weighted draws:
+ *
+ * {@snippet :
+ * import java.util.List;
+ * import dev.havlli.fabricate.Fabricate;
+ *
+ * Fabricate fab = Fabricate.builder().seed(42L).build();
+ * List<String> values = fab.<String>weighted().add("a", 3).add("b", 1).gen().list(10);
+ * }
+ *
  * Instances are immutable after construction; the underlying {@link RandomGenerator} is
  * the only thread-confined state.
  */
@@ -56,8 +67,10 @@ public final class WeightedPicker<T> {
     }
 
     public static <T> WeightedPicker<T> of(RandomGenerator rng, Map<T, ? extends Number> weights) {
+        Objects.requireNonNull(rng, "rng");
+        Objects.requireNonNull(weights, "weights");
         Builder<T> b = builder(rng);
-        weights.forEach((value, weight) -> b.add(value, weight.doubleValue()));
+        weights.forEach((value, weight) -> b.add(value, Objects.requireNonNull(weight, "weight").doubleValue()));
         return b.build();
     }
 
@@ -75,6 +88,16 @@ public final class WeightedPicker<T> {
             }
         }
         return values.get(values.size() - 1);
+    }
+
+    /**
+     * Returns a lazy generator sharing this picker's random source. Each draw
+     * calls {@link #pick()} once; creating the generator consumes no randomness.
+     *
+     * @return a composable generator of weighted values
+     */
+    public Gen<T> gen() {
+        return new SimpleGen<>(this::pick, rng);
     }
 
     public static final class Builder<T> {
@@ -95,6 +118,11 @@ public final class WeightedPicker<T> {
             values.add(value);
             weights.add(weight);
             return this;
+        }
+
+        /** Builds a picker and returns its generator, equivalent to {@code build().gen()}. */
+        public Gen<T> gen() {
+            return build().gen();
         }
 
         public WeightedPicker<T> build() {

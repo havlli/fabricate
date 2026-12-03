@@ -14,7 +14,7 @@ import dev.havlli.fabricate.internal.random.Rng;
  * String color = fab.commerce().colorName();    // "teal"
  * }
  */
-public final class Commerce implements dev.havlli.fabricate.CommerceGen {
+public final class Commerce {
 
     private static final List<String> ADJECTIVES = List.of(
             "Handcrafted", "Refined", "Rustic", "Sleek", "Awesome", "Generic", "Practical",

@@ -197,12 +197,12 @@ class SingularAccessorsTest {
 
     @Test
     void standaloneInternetConstructorProvidesEnglishEmailsWithoutChangingNetworkDraws() {
-        Internet actual = new Internet(Rng.seeded(42));
+        Internet actual = new Internet(EnglishLocale.INSTANCE, Rng.seeded(42));
         Emails expected = new Emails(EnglishLocale.INSTANCE, Rng.seeded(42));
         assertThat(actual.email()).isEqualTo(expected.email());
         assertThat(actual.email("Ada", "Lovelace")).isEqualTo(expected.email("Ada", "Lovelace"));
         Fabricate fab = Fabricate.builder().seed(7).locale(Locale.GERMAN).build();
-        Internet standalone = new Internet(Rng.seeded(7));
+        Internet standalone = new Internet(EnglishLocale.INSTANCE, Rng.seeded(7));
         assertThat(fab.internet().url()).isEqualTo(standalone.url());
         assertThat(fab.internet().ipv4()).isEqualTo(standalone.ipv4());
     }

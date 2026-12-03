@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * A fluent source of generated values, bound to a {@link Fabricate}'s RNG.
  *
- * <p>This is a <strong>provider type</strong>: users obtain instances only from
+ * <p>This is a sealed <strong>provider type</strong>: users obtain instances only from
  * {@link Fabricate} (or by composing those instances) and must not implement
  * this interface. Methods may be added in future versions.
  *
@@ -21,7 +21,8 @@ import org.jspecify.annotations.Nullable;
  *
  * @param <T> the generated value type, which may be nullable
  */
-public interface Gen<T extends @Nullable Object> extends Supplier<T> {
+public sealed interface Gen<T extends @Nullable Object> extends Supplier<T>
+        permits RecordGen, AddressGen, PersonGen, dev.havlli.fabricate.internal.DefaultGen {
 
     /** Draws the next value from the source. */
     @Override

@@ -14,7 +14,8 @@ import dev.havlli.fabricate.Gen;
 import dev.havlli.fabricate.Unique;
 import org.jspecify.annotations.Nullable;
 
-public class DefaultGen<T extends @Nullable Object> implements Gen<T> {
+public abstract sealed class DefaultGen<T extends @Nullable Object> implements Gen<T>
+        permits DefaultRecordGen, DefaultAddressGen, DefaultPersonGen, SimpleGen {
 
     private final Supplier<? extends T> source;
     private final RandomGenerator rng;
@@ -60,13 +61,13 @@ public class DefaultGen<T extends @Nullable Object> implements Gen<T> {
     public Gen<T> unique(int retryBudget) {
         // Keep Unique's non-null type bound while allowing nullable generated values.
         Unique<Value<T>> distinct = Unique.of(() -> new Value<>(get()), retryBudget);
-        return new DefaultGen<>(() -> distinct.get().value(), rng);
+        return new SimpleGen<>(() -> distinct.get().value(), rng);
     }
 
     @Override
     public Gen<Optional<T>> optional(double presentProbability) {
         checkProbability(presentProbability);
-        return new DefaultGen<>(() -> rng.nextDouble() < presentProbability
+        return new SimpleGen<>(() -> rng.nextDouble() < presentProbability
                 ? Optional.of(Objects.requireNonNull(get(), "source result"))
                 : Optional.empty(), rng);
     }
@@ -74,14 +75,14 @@ public class DefaultGen<T extends @Nullable Object> implements Gen<T> {
     @Override
     public Gen<@Nullable T> orNull(double nullProbability) {
         checkProbability(nullProbability);
-        return new DefaultGen<>(() -> rng.nextDouble() < nullProbability
+        return new SimpleGen<>(() -> rng.nextDouble() < nullProbability
                 ? null : get(), rng);
     }
 
     @Override
     public <R extends @Nullable Object> Gen<R> map(Function<? super T, ? extends R> fn) {
         Objects.requireNonNull(fn, "fn");
-        return new DefaultGen<>(() -> fn.apply(get()), rng);
+        return new SimpleGen<>(() -> fn.apply(get()), rng);
     }
 
     private static void checkCount(int count) {

@@ -3,12 +3,13 @@ package dev.havlli.fabricate;
 /**
  * A source of cryptographically strong passwords, independent of the Fabricate seed.
  *
- * <p>This is a <strong>provider type</strong>: users obtain instances only from
+ * <p>This is a sealed <strong>provider type</strong>: users obtain instances only from
  * {@link Fabricate} and must not implement this interface. Methods may be added
  * in future versions. Creating a generator consumes no random values.
  * Instances share their provider state and are not thread-safe.
  */
-public interface PasswordGen {
+public sealed interface PasswordGen
+        permits dev.havlli.fabricate.internal.DefaultPasswordGen {
 
     /** Draws a 16-character password using the default alphabet, independently of the Fabricate seed. */
     String get();
