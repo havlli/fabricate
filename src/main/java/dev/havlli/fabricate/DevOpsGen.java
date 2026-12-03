@@ -3,12 +3,13 @@ package dev.havlli.fabricate;
 /**
  * A source of development and operations values, sharing its owning {@link Fabricate} provider.
  *
- * <p>This is a <strong>provider type</strong>: users obtain instances only from
+ * <p>This is a sealed <strong>provider type</strong>: users obtain instances only from
  * {@link Fabricate} and must not implement this interface. Methods may be added
  * in future versions. Creating a generator consumes no random values.
  * Instances share their provider state and are not thread-safe.
  */
-public interface DevOpsGen {
+public sealed interface DevOpsGen
+        permits dev.havlli.fabricate.internal.DefaultDevOpsGen {
 
     /** A semantic version like {@code 1.4.7}. */
     String semver();

@@ -13,7 +13,7 @@ import dev.havlli.fabricate.internal.random.Rng;
  * int status = fab.devops().httpStatus();      // 200, 404, 503, ...
  * }
  */
-public final class DevOps implements dev.havlli.fabricate.DevOpsGen {
+public final class DevOps {
 
     private static final List<String> ENVIRONMENTS = List.of(
             "production", "staging", "development", "test", "qa", "preview", "canary", "sandbox");

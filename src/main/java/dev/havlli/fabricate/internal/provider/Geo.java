@@ -15,7 +15,7 @@ import dev.havlli.fabricate.internal.random.Rng;
  * String  geo = fab.geo().geohash(7);           // "u33dc07"
  * }
  */
-public final class Geo implements dev.havlli.fabricate.GeoGen {
+public final class Geo {
 
     private static final List<String> TIMEZONES = List.of(
             "UTC",

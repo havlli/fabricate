@@ -70,7 +70,7 @@ class PublicApiSnapshotTest {
             if (type.isSynthetic() || !visible(type.getModifiers())) {
                 continue;
             }
-            lines.add("TYPE " + kind(type) + " " + type.toGenericString());
+            lines.add("TYPE " + kind(type) + " " + typeSignature(type));
             if (type.getGenericSuperclass() != null) {
                 lines.add("SUPER " + name + " extends " + type.getGenericSuperclass().getTypeName());
             }
@@ -162,5 +162,18 @@ class PublicApiSnapshotTest {
             }
         }
         return diff.toString();
+    }
+
+    /**
+     * JDK 25's {@link Class#toGenericString()} prints {@code sealed}/{@code non-sealed}
+     * while JDK 21's does not; normalize so the snapshot is JDK-independent and
+     * always records sealing.
+     */
+    private static String typeSignature(Class<?> type) {
+        String generic = type.toGenericString().replace("non-sealed ", "").replace("sealed ", "");
+        if (!type.isSealed()) {
+            return generic;
+        }
+        return generic.replaceFirst("\\b(@interface|interface|class|enum|record) ", "sealed $1 ");
     }
 }

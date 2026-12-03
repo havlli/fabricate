@@ -1,5 +1,6 @@
 package dev.havlli.fabricate;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
@@ -37,7 +38,11 @@ public final class Sequence {
     @SafeVarargs
     public static <T> Cycle<T> cycle(T... values) {
         if (values.length == 0) throw new IllegalArgumentException("cycle requires at least one value");
-        return new Cycle<>(List.of(values));
+        List<T> copy = new ArrayList<>(values.length);
+        for (T value : values) {
+            copy.add(Objects.requireNonNull(value));
+        }
+        return new Cycle<>(List.copyOf(copy));
     }
 
     public static <T> Cycle<T> cycle(List<T> values) {
@@ -83,7 +88,7 @@ public final class Sequence {
         /** The next value in the cycle, wrapping when the end is reached. Thread-safe. */
         public T next() {
             long i = index.getAndIncrement();
-            return values.get((int) (Math.floorMod(i, values.size())));
+            return values.get(Math.floorMod(i, values.size()));
         }
     }
 }

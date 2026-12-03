@@ -2,6 +2,7 @@ package dev.havlli.fabricate;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Supplier;
 
 /**
@@ -56,6 +57,8 @@ public final class Templates {
      * Existing bindings are preserved; rebinding an existing token replaces it.
      */
     public Templates with(String name, Supplier<?> supplier) {
+        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(supplier, "supplier");
         Map<String, Supplier<?>> copy = new HashMap<>(tokens);
         copy.put(name, supplier);
         return new Templates(fab, copy);
@@ -68,7 +71,7 @@ public final class Templates {
 
     /** Expands every {@code {token}} in {@code template}. */
     public String expand(String template) {
-        if (template == null) throw new IllegalArgumentException("template must not be null");
+        Objects.requireNonNull(template, "template");
         StringBuilder out = new StringBuilder(template.length());
         int i = 0;
         int n = template.length();
@@ -112,8 +115,8 @@ public final class Templates {
         m.put("fullName", () -> fab.name().full());
         m.put("email", () -> fab.internet().email());
         m.put("phone", () -> fab.phone().number());
-        m.put("city", () -> fab.addresses.city());
-        m.put("country", () -> fab.addresses.country());
+        m.put("city", () -> fab.address().city());
+        m.put("country", () -> fab.address().country());
         m.put("jobTitle", () -> fab.job().title());
         m.put("uuid", () -> fab.identity().uuid());
         m.put("dateOfBirth", () -> fab.dateOfBirth().get());

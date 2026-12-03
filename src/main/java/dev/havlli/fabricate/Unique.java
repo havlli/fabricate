@@ -33,11 +33,11 @@ public final class Unique<T> {
     /** Default retry budget per draw before declaring the source exhausted. */
     public static final int DEFAULT_RETRY_BUDGET = 100;
 
-    private final Supplier<T> source;
+    private final Supplier<? extends T> source;
     private final int retryBudget;
     private final Set<T> seen = new HashSet<>();
 
-    private Unique(Supplier<T> source, int retryBudget) {
+    private Unique(Supplier<? extends T> source, int retryBudget) {
         this.source = Objects.requireNonNull(source, "source");
         if (retryBudget < 1) {
             throw new IllegalArgumentException("retryBudget must be >= 1, was " + retryBudget);
@@ -45,11 +45,11 @@ public final class Unique<T> {
         this.retryBudget = retryBudget;
     }
 
-    public static <T> Unique<T> of(Supplier<T> source) {
+    public static <T> Unique<T> of(Supplier<? extends T> source) {
         return new Unique<>(source, DEFAULT_RETRY_BUDGET);
     }
 
-    public static <T> Unique<T> of(Supplier<T> source, int retryBudget) {
+    public static <T> Unique<T> of(Supplier<? extends T> source, int retryBudget) {
         return new Unique<>(source, retryBudget);
     }
 
@@ -74,6 +74,7 @@ public final class Unique<T> {
 
     /** Eagerly produces {@code count} unique values. */
     public List<T> list(int count) {
+        if (count < 0) throw new IllegalArgumentException("count must be >= 0");
         return stream().limit(count).toList();
     }
 

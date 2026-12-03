@@ -3,12 +3,13 @@ package dev.havlli.fabricate;
 /**
  * A source of file values, sharing its owning {@link Fabricate} provider.
  *
- * <p>This is a <strong>provider type</strong>: users obtain instances only from
+ * <p>This is a sealed <strong>provider type</strong>: users obtain instances only from
  * {@link Fabricate} and must not implement this interface. Methods may be added
  * in future versions. Creating a generator consumes no random values.
  * Instances share their provider state and are not thread-safe.
  */
-public interface FileGen {
+public sealed interface FileGen
+        permits dev.havlli.fabricate.internal.DefaultFileGen {
 
     /** A random file extension without leading dot. */
     String extension();

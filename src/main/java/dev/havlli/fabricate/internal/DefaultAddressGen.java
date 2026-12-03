@@ -29,6 +29,31 @@ public final class DefaultAddressGen extends DefaultGen<Address> implements Addr
     }
 
     @Override
+    public String street() {
+        return sources.street.get();
+    }
+
+    @Override
+    public String city() {
+        return sources.city.get();
+    }
+
+    @Override
+    public String state() {
+        return sources.state.get();
+    }
+
+    @Override
+    public String postalCode() {
+        return sources.postalCode.get();
+    }
+
+    @Override
+    public String country() {
+        return sources.country.get();
+    }
+
+    @Override
     public AddressGen street(String value) {
         Objects.requireNonNull(value, "value");
         return street(fab.gen(() -> value));

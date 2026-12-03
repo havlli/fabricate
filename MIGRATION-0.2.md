@@ -1,8 +1,7 @@
 # Migrating to fabricate 0.2.0
 
 0.2.0 is the pre-1.0 transition to fluent generators and a smaller public API.
-This guide covers increments 1–8 and the additive `Fake` deprecations in
-increment 9.
+This guide covers increments 1–10, including the final provider API polish.
 
 Removed accessors and implementation types require source changes. `BeanFiller`,
 `Address.builder()` / `Address.Builder`, the static bulk sink methods, and the
@@ -73,6 +72,7 @@ Person person = fab.person().get();
 PersonGen executives = fab.person().firstName("Ada").jobTitle("CEO");
 Person ada = executives.get();
 Address address = fab.address().get();
+String city = fab.address().city();
 Address fixed = new Address("1 Main St", "Berlin", "Berlin", "10115", "Germany");
 List<Person> berliners = fab.person().address(fab.address().city("Berlin")).list(10);
 List<Address> offices = fab.address().country("Germany").list(10);
@@ -180,6 +180,7 @@ These accessors have been removed from `Fabricate`, not merely deprecated:
 | `emails().email()` / `email(first, last)` | `internet().email()` / `email(first, last)` |
 | `phones().phoneNumber()` | `phone().number()` |
 | `addresses().address()` | `address().get()` |
+| `addresses().street()` / `city()` / `state()` / `postalCode()` / `country()` | `address().street()` / `city()` / `state()` / `postalCode()` / `country()` |
 | `datesOfBirth().birthdate()` / `birthdate(min, max)` | `dateOfBirth().get()` / `get(min, max)` |
 | `dates()` | `date()`; method names unchanged |
 | `jobTitles().jobTitle()` | `job().title()` |
@@ -228,6 +229,7 @@ String full = fab.name().full();
 String email = fab.internet().email(first, last);
 String phone = fab.phone().number();
 Address address = fab.address().get();
+String city = fab.address().city();
 LocalDate birth = fab.dateOfBirth().get(18, 65);
 LocalDate date = fab.date().between(LocalDate.of(2020, 1, 1), LocalDate.of(2025, 1, 1));
 String title = fab.job().title();
@@ -250,9 +252,11 @@ retains its name. Passwords still use `SecureRandom`, independently of the seed.
 Names, phones, dates of birth, jobs, and identities retain `list(count)` and
 `stream()`; names draw full names and identities draw UUIDs. Replace email
 lists/streams with `fab.gen(fab.internet()::email).list(count)` / `.stream()`.
-For old address component calls such as `addresses().city()`, read
-`fab.address().get().city()`. Generating a full address consumes additional draws,
-so this component migration does not preserve the old random sequence.
+Replace old address component calls such as `addresses().city()` with
+`fab.address().city()` (likewise `street()`, `state()`, `postalCode()`, and
+`country()`). Each draws only that component, preserving the old random sequence.
+No-argument accessors honor fixed or generator overrides; one-argument methods
+return a new generator with an override.
 
 ## 6. Replace `rng()` with `random(): RandomGenerator`
 
@@ -336,9 +340,9 @@ String name = names.full();
 LocaleData english = fab.locale();
 ```
 
-Public generators live in `dev.havlli.fabricate` and must be obtained from
+Public generator interfaces are sealed, live in `dev.havlli.fabricate`, and must be obtained from
 `Fabricate`, not implemented by applications. The `model`, `sink`, `junit`, and
-`spi` packages remain public. Third parties may implement the locale SPI.
+`spi` packages remain public. Sink interfaces are also sealed. Third parties may still implement the unsealed locale SPI.
 
 ## 9. Update the five unchanged accessor names' return types
 
@@ -392,10 +396,14 @@ WeightedPicker<String> status = WeightedPicker.of(fab.random(), Map.of("OPEN", 3
 WeightedPicker<String> role = WeightedPicker.<String>builder(fab.random())
         .add("user", 9).add("admin", 1).build();
 WeightedPicker<String> priority = fab.<String>weighted().add("normal", 9).add("urgent", 1).build();
+java.util.List<String> values = fab.<String>weighted().add("a", 3).add("b", 1).gen().list(10);
+java.util.List<String> statuses = status.gen().map(String::toLowerCase).list(10);
 ```
 
 Both factories accept any JDK `RandomGenerator`. Use `fab.random()` to share the
 instance's sequence, or an independent generator when isolation is required.
+`WeightedPicker.gen()` wraps one `pick()` per draw without changing the sequence;
+`Builder.gen()` is shorthand for `build().gen()`. Both support `Gen` composition.
 
 ## 11. Put static transitive dependencies on the compile-time module path
 
@@ -432,7 +440,8 @@ are needed for DTO packages that are not otherwise accessible to Fabricate.
 The default singleton starts with seed `0L`. Its shared sequence suits quick
 scripts, but tests and production code should configure a local `Fabricate`.
 All four global mutators still work and are deprecated for removal:
-`seed(long)`, `unseed()`, `locale(Locale)`, and `use(Fabricate)`.
+`seed(long)`, `unseed()`, `locale(Locale)`, and `use(Fabricate)`. After `use`,
+`locale(...)` cannot preserve the injected instance's seed and builds an unseeded instance.
 
 ```java
 // Before (0.1.x)
@@ -471,3 +480,19 @@ does not add a generator-like `phone()` method.
 
 From 1.0, public packages only accrete; an incompatible change requires a new
 package. 0.2.0 is the pre-1.0 break. See the [README compatibility policy](README.md#compatibility-policy).
+
+## 13. Helper argument validation and variance
+
+`repeat` and `optional` accept `Supplier<? extends T>`; list-based `choice`,
+`sample`, and `shuffle` accept `List<? extends T>`. `Unique.of` accepts
+`Supplier<? extends T>` in both overloads. This allows subtype inputs with
+supertype results without casts.
+
+These helpers reject null suppliers or lists before drawing randomness, with
+`NullPointerException` messages naming the parameter. Varargs `choice` rejects
+a null array with `"values"`. `Templates.with` rejects null names or suppliers;
+`expand(null)` now throws `NullPointerException("template")` instead of
+`IllegalArgumentException`. `WeightedPicker.of` rejects null RNGs, maps, and
+weights with `"rng"`, `"weights"`, and `"weight"`. `Unique.list(-1)` throws
+`IllegalArgumentException("count must be >= 0")`. `Fake.use(null)` throws
+`NullPointerException("fabricate")`.

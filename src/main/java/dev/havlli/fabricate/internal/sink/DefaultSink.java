@@ -13,7 +13,8 @@ import java.util.Objects;
 import java.util.stream.Stream;
 import dev.havlli.fabricate.sink.Sink;
 
-public abstract class DefaultSink<T extends Record> implements Sink<T> {
+public abstract sealed class DefaultSink<T extends Record> implements Sink<T>
+        permits DefaultCsvSink, DefaultJsonLinesSink, DefaultSqlSink {
 
     @Override
     public final void write(Iterable<? extends T> rows, Path target) {

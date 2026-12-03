@@ -3,6 +3,7 @@ package dev.havlli.fabricate;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -74,10 +75,14 @@ public final class Fake {
     }
 
     /**
-     * Switches the active locale, preserving the current seed mode.
+     * Switches the active locale, preserving the current seed mode. After
+     * {@link #use(Fabricate)}, the injected instance's seed cannot be preserved
+     * and this builds an unseeded instance.
      *
      * @deprecated Configure a local {@link Fabricate} via {@link Fabricate#builder()}.
      *             Use {@link #fabricate()} only to read the default instance.
+     *             After {@code use}, {@code locale} cannot preserve the injected
+     *             seed and builds an unseeded instance.
      */
     @Deprecated(since = "0.2.0", forRemoval = true)
     public static void locale(Locale locale) {
@@ -90,14 +95,20 @@ public final class Fake {
     }
 
     /**
-     * Replaces the underlying {@link Fabricate} entirely.
+     * Replaces the underlying {@link Fabricate} entirely. Its seed is unknown,
+     * so a subsequent {@link #locale(Locale)} builds an unseeded instance.
+     *
+     * @throws NullPointerException if {@code fabricate} is null
      *
      * @deprecated Configure a local {@link Fabricate} via {@link Fabricate#builder()}.
      *             Use {@link #fabricate()} only to read the default instance.
+     *             After {@code use}, {@code locale} cannot preserve the injected
+     *             seed and builds an unseeded instance.
      */
     @Deprecated(since = "0.2.0", forRemoval = true)
     public static void use(Fabricate fabricate) {
-        instance = fabricate;
+        instance = Objects.requireNonNull(fabricate, "fabricate");
+        currentSeed = null;
     }
 
     /** Reads the default {@link Fabricate} instance; configure local instances with {@link Fabricate#builder()}. */
@@ -125,8 +136,8 @@ public final class Fake {
 
     // --- Address / Job ---
     public static Address address()            { return instance.address().get(); }
-    public static String city()                { return instance.addresses.city(); }
-    public static String country()             { return instance.addresses.country(); }
+    public static String city()                { return instance.address().city(); }
+    public static String country()             { return instance.address().country(); }
     /** Draws a job title from the default instance. */
     public static String title()               { return instance.job().title(); }
     public static String jobTitle()            { return instance.job().title(); }
@@ -151,9 +162,16 @@ public final class Fake {
     public static boolean coinFlip()                          { return instance.bool().get(); }
     public static boolean withProbability(double p)           { return instance.bool().withProbability(p); }
     @SafeVarargs
-    public static <T> T choice(T... values)                   { return instance.choice(values); }
-    public static <T> T choice(List<T> values)                { return instance.choice(values); }
-    public static <T> Optional<T> optional(double p, Supplier<T> s) { return instance.optional(p, s); }
+    public static <T> T choice(T... values) {
+        // Same draw as Fabricate.choice(T...), without letting the varargs array escape.
+        Objects.requireNonNull(values, "values");
+        if (values.length == 0) {
+            throw new IllegalArgumentException("choice requires at least one value");
+        }
+        return values[instance.number().between(0, values.length - 1)];
+    }
+    public static <T> T choice(List<? extends T> values)    { return instance.choice(values); }
+    public static <T> Optional<T> optional(double p, Supplier<? extends T> supplier) { return instance.optional(p, supplier); }
 
     // --- Text ---
     public static String word()                { return instance.text().word(); }

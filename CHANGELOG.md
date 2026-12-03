@@ -25,6 +25,10 @@
 
 ### Added
 
+- No-argument `AddressGen` component accessors honor overrides and preserve the
+  old component draw sequence.
+- `WeightedPicker.gen()` and `WeightedPicker.Builder.gen()` bridge weighted draws
+  to composable `Gen<T>` instances.
 - `Fake.first()`, `last()`, `full()`, `title()`, and `between(int, int)`,
   `between(long, long)`, `between(double, double)` shortcuts. Existing data
   methods remain available.
@@ -61,6 +65,14 @@
 
 ### Changed
 
+- Provider-role generator and sink interfaces are sealed; raw providers are
+  wrapped by final internal implementations. The locale consumer SPI remains open.
+- Supplier and list helper inputs use `? extends T` for subtype inputs.
+- Helpers, templates, weighted pickers, and `Fake.use` fail fast on null inputs
+  with parameter-name messages. `Templates.expand(null)` now throws
+  `NullPointerException("template")`; negative `Unique.list` counts fail explicitly.
+- `Fake.use` clears the remembered seed; a subsequent `Fake.locale` builds an
+  unseeded instance because the injected seed is unknown.
 - Generator, bean, locale, random, provider, and sink implementations are excluded
   from exports, public API snapshots, and release Javadoc. Public utility types,
   model records, sinks, and the locale SPI retain their packages.

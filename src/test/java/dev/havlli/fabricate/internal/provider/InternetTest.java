@@ -1,5 +1,6 @@
 package dev.havlli.fabricate.internal.provider;
 
+import dev.havlli.fabricate.internal.locale.EnglishLocale;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.havlli.fabricate.internal.random.Rng;
@@ -9,7 +10,7 @@ class InternetTest {
 
     @Test
     void domain_hasSlugAndTld() {
-        Internet internet = new Internet(Rng.seeded(0L));
+        Internet internet = new Internet(EnglishLocale.INSTANCE, Rng.seeded(0L));
 
         for (int i = 0; i < 50; i++) {
             String d = internet.domain();
@@ -19,7 +20,7 @@ class InternetTest {
 
     @Test
     void url_isWellFormed() {
-        Internet internet = new Internet(Rng.seeded(1L));
+        Internet internet = new Internet(EnglishLocale.INSTANCE, Rng.seeded(1L));
 
         String url = internet.url();
 
@@ -28,7 +29,7 @@ class InternetTest {
 
     @Test
     void ipv4_hasFourOctetsInRange() {
-        Internet internet = new Internet(Rng.seeded(2L));
+        Internet internet = new Internet(EnglishLocale.INSTANCE, Rng.seeded(2L));
 
         for (int i = 0; i < 100; i++) {
             String ip = internet.ipv4();
@@ -43,7 +44,7 @@ class InternetTest {
 
     @Test
     void ipv6_hasEightHexGroups() {
-        Internet internet = new Internet(Rng.seeded(3L));
+        Internet internet = new Internet(EnglishLocale.INSTANCE, Rng.seeded(3L));
 
         String ip = internet.ipv6();
 
@@ -53,7 +54,7 @@ class InternetTest {
 
     @Test
     void macAddress_hasSixHexBytes() {
-        Internet internet = new Internet(Rng.seeded(4L));
+        Internet internet = new Internet(EnglishLocale.INSTANCE, Rng.seeded(4L));
 
         String mac = internet.macAddress();
 
@@ -62,7 +63,7 @@ class InternetTest {
 
     @Test
     void userAgent_isFromCuratedList() {
-        Internet internet = new Internet(Rng.seeded(5L));
+        Internet internet = new Internet(EnglishLocale.INSTANCE, Rng.seeded(5L));
 
         String ua = internet.userAgent();
 
@@ -72,7 +73,7 @@ class InternetTest {
 
     @Test
     void port_isInUserRange() {
-        Internet internet = new Internet(Rng.seeded(6L));
+        Internet internet = new Internet(EnglishLocale.INSTANCE, Rng.seeded(6L));
 
         for (int i = 0; i < 100; i++) {
             assertThat(internet.port()).isBetween(1024, 65535);
@@ -81,7 +82,7 @@ class InternetTest {
 
     @Test
     void ipv6Compressed_canRoundTrip() {
-        Internet internet = new Internet(Rng.seeded(7L));
+        Internet internet = new Internet(EnglishLocale.INSTANCE, Rng.seeded(7L));
 
         for (int i = 0; i < 100; i++) {
             String addr = internet.ipv6Compressed();
@@ -96,7 +97,7 @@ class InternetTest {
 
     @Test
     void urlWithQuery_includesQuestionMarkAndPair() {
-        Internet internet = new Internet(Rng.seeded(8L));
+        Internet internet = new Internet(EnglishLocale.INSTANCE, Rng.seeded(8L));
 
         for (int i = 0; i < 30; i++) {
             String url = internet.urlWithQuery();
@@ -108,7 +109,7 @@ class InternetTest {
 
     @Test
     void apiKey_hasPrefixEnvAndBody() {
-        Internet internet = new Internet(Rng.seeded(9L));
+        Internet internet = new Internet(EnglishLocale.INSTANCE, Rng.seeded(9L));
 
         for (int i = 0; i < 30; i++) {
             assertThat(internet.apiKey()).matches("(sk|pk|rk|whsec|ak)_(live|test)_[A-Za-z0-9]{24}");
@@ -117,7 +118,7 @@ class InternetTest {
 
     @Test
     void bearerToken_hasThreeBase64UrlSegments() {
-        Internet internet = new Internet(Rng.seeded(10L));
+        Internet internet = new Internet(EnglishLocale.INSTANCE, Rng.seeded(10L));
 
         for (int i = 0; i < 30; i++) {
             assertThat(internet.bearerToken().split("\\.")).hasSize(3);
@@ -126,7 +127,7 @@ class InternetTest {
 
     @Test
     void imageUrl_pointsAtPicsumWithDimensions() {
-        Internet internet = new Internet(Rng.seeded(11L));
+        Internet internet = new Internet(EnglishLocale.INSTANCE, Rng.seeded(11L));
 
         for (int i = 0; i < 30; i++) {
             assertThat(internet.imageUrl()).matches("https://picsum\\.photos/seed/[A-Za-z0-9]{8}/\\d+/\\d+");
@@ -135,7 +136,7 @@ class InternetTest {
 
     @Test
     void username_hasWordAndDigits() {
-        Internet internet = new Internet(Rng.seeded(12L));
+        Internet internet = new Internet(EnglishLocale.INSTANCE, Rng.seeded(12L));
 
         for (int i = 0; i < 30; i++) {
             assertThat(internet.username()).matches("[a-z]+\\d{2,4}");

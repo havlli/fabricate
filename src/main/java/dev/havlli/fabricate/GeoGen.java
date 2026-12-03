@@ -3,12 +3,13 @@ package dev.havlli.fabricate;
 /**
  * A source of geographic values, sharing its owning {@link Fabricate} provider.
  *
- * <p>This is a <strong>provider type</strong>: users obtain instances only from
+ * <p>This is a sealed <strong>provider type</strong>: users obtain instances only from
  * {@link Fabricate} and must not implement this interface. Methods may be added
  * in future versions. Creating a generator consumes no random values.
  * Instances share their provider state and are not thread-safe.
  */
-public interface GeoGen {
+public sealed interface GeoGen
+        permits dev.havlli.fabricate.internal.DefaultGeoGen {
 
     /** Latitude in degrees, in {@code [-90, 90]} with 4 decimal places. */
     double latitude();
